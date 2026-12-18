@@ -52,6 +52,15 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
 
+      # Fails the job when the APK does not carry the game: its page and its script bundle.
+      - name: Check the APK holds the game
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          unzip -l "$APK" | tee apk-contents.txt | grep -q 'assets/public/index.html'
+          grep -qE 'assets/public/assets/index-[^ ]+\.js' apk-contents.txt
+          if grep -q 'assets/public/sw.js' apk-contents.txt; then echo 'the APK should not carry a service worker'; exit 1; fi
+          echo "APK size: $(stat -c %s "$APK") bytes"
+
       - name: Name the APK by commit
         run: |
           mkdir -p apk
