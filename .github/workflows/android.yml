@@ -1,0 +1,67 @@
+name: Android Debug APK
+
+# Builds the game for the web, wraps it with Capacitor and builds a debug APK, on every push to
+# every branch and on every pull request. The APK is uploaded as the run's artifact.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Build the debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Capacitor's CLI needs Node 24 or later.
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # The Android Gradle plugin runs on JDK 21.
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Install
+        run: npm ci
+
+      # Type check, the web build in dist/ (no service worker: the APK carries its files),
+      # then copy it into android/ with cap sync.
+      - name: Build the web game and sync it into Android
+        run: npm run build:android
+
+      # The runner image has the Android SDK; the Gradle plugin fetches any SDK platform it lacks.
+      - name: Build the debug APK
+        working-directory: android
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Name the APK by commit
+        run: |
+          mkdir -p apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk "apk/spot-kick-debug-${GITHUB_SHA::7}.apk"
+          ls -l apk
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: spot-kick-debug-apk
+          path: apk/*.apk
+          if-no-files-found: error
+          retention-days: 30

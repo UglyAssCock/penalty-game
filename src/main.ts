@@ -778,6 +778,13 @@ const hook = {
 };
 install(hook);
 
+// Offline play on the web: the folder build ships a service worker. A page opened from disk,
+// a check, or the Android app (its files are already on the phone) does without one.
+const native = 'Capacitor' in window;
+if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !native && !manual && import.meta.env.PROD) {
+  addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => { /* still playable online */ }); });
+}
+
 fit();
 reset();
 scene = params.get('scene') || 'title';
