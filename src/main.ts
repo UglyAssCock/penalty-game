@@ -3,6 +3,7 @@ import { CONFIG, tune } from './config';
 import { params, clock, manual, install } from './hook';
 import { clamp, lerp, shootoutStatus, shotFromSwipe, judgeShot, flightTime } from './game/rules';
 import type { Loose, Swipe } from './game/types';
+import { drawRealKeeper, drawRealTaker } from './figures';
 
 // Spot Kick: a portrait penalty shootout. Swipe to shoot, swipe to dive.
 
@@ -205,7 +206,7 @@ function planAiShot() {
 }
 function kickBall(u: number, v: number, T: number, curve: number, p: number) {
   const s = state;
-  s.ball = { u, v, T, t: 0, curve, p, res: null, after: 0, vx: 0, vy: 0, x: 270, y: 800, r: 24, spin: 0 };
+  s.ball = { u, v, T, t: 0, curve, p, res: null, after: 0, vx: 0, vy: 0, x: 270, y: 803, r: 15, spin: 0 };
   s.phase = s.turn === 'shoot' ? 'flight' : 'sflight'; s.pt = 0;
   s.taker.kick = 0.001; sfx.kick();
   events.push({ t: s.t, type: 'kick', turn: s.turn, u: +u.toFixed(2), v: +v.toFixed(2) });
@@ -267,7 +268,7 @@ function updateBall(dt: number) {
     const k = s.keeper, reach = s.turn === 'shoot' ? dv('reach') : tune.playerReach;
     b.res = judgeShot(b.u, b.v, k.x, k.y, reach);
     const end = goalPoint(b.u, b.v);
-    b.x = end.x; b.y = end.y; b.r = 24 * persp(1);
+    b.x = end.x; b.y = end.y; b.r = 15 * persp(1);
     if (b.res === 'save') { b.vx = Math.sign(b.u * 150 - k.x || 1) * 160; b.vy = -60; }
     else if (b.res === 'post') { b.vx = -Math.sign(b.u) * 120; b.vy = 40; }
     else if (b.res === 'goal') { b.vx = 0; b.vy = -12; }
@@ -287,7 +288,7 @@ function ballScreen(b: Loose) { // where a flying ball is drawn: perspective, an
   const f = b.t / b.T, sc = persp(f), q = (1 - sc) / (1 - persp(1));
   const end = goalPoint(b.u, b.v);
   const arc = 46 * (1 - clamp(b.p, 0, 1) * 0.6) * Math.sin(Math.PI * q);
-  return { x: lerp(270, end.x, q) + b.curve * 150 * SX * Math.sin(Math.PI * q), y: lerp(800, end.y, q) - arc, r: 24 * sc };
+  return { x: lerp(270, end.x, q) + b.curve * 150 * SX * Math.sin(Math.PI * q), y: lerp(803, end.y, q) - arc, r: 15 * sc };
 }
 
 function playUpdate(dt: number) {
@@ -332,7 +333,7 @@ function playUpdate(dt: number) {
     updateBall(dt);
   } else if (s.phase === 'result') {
     const b = s.ball;
-    if (b) { b.after += dt; b.x += b.vx * dt; b.y += b.vy * dt; b.vy += (b.res === 'goal' ? 30 : 320) * dt; b.vx *= 0.985; b.spin += dt * 4; if (b.res === 'goal') b.r = Math.max(7, b.r - dt * 4); }
+    if (b) { b.after += dt; b.x += b.vx * dt; b.y += b.vy * dt; b.vy += (b.res === 'goal' ? 30 : 320) * dt; b.vx *= 0.985; b.spin += dt * 4; if (b.res === 'goal') b.r = Math.max(5, b.r - dt * 3); }
     if (s.pt >= tune.resultPause) {
       if (s.winner) { scene = 'results'; sfx.whistle(); s.pt = 0; }
       else beginTurn();
@@ -458,67 +459,15 @@ function kitFill(team: Loose, x: number, y: number, w: number, h: number) { // t
   ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(x + w * 0.62, y, w * 0.38, h); // one-step shade, away from the light
   ctx.restore();
 }
-/** The taker, seen from behind: feet at (x, y), s = scale (1 is 170 px tall). */
+const NAMES = ['Okafor', 'Rennie', 'Duarte', 'Marsh', 'Kovac', 'Abbott', 'Lindqvist', 'Moreau'];
+/** The taker, from behind: feet at (x, y), s = scale. */
 function drawTaker(x: number, y: number, s: number, team: Loose, o: Loose = {}) {
-  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
-  // shadow, stretched toward the goal
-  ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(6, -2, 36, 9, -0.2, 0, 7); ctx.fill();
-  const run = o.run || 0, swing = Math.sin(run * 11) * (o.running ? 1 : 0);
-  const kick = o.kick ? Math.sin(Math.min(1, o.kick) * Math.PI) : 0;
-  const leg = (side: number, ang: number) => {
-    ctx.save(); ctx.translate(side * 13, -72); ctx.rotate(ang);
-    rr(-9, 0, 18, 26, 8); ctx.fillStyle = C.skin[0]; ctx.fill();
-    rr(-10, 24, 20, 38, 8); ctx.fillStyle = team.alt === '#1B1B1B' ? team.kit : team.alt; ctx.fill(); // socks
-    rr(-12, 58, 26, 15, 7); ctx.fillStyle = '#15151A'; ctx.fill(); // boot
-    ctx.restore();
-  };
-  leg(-1, swing * 0.35); leg(1, -swing * 0.35 + kick * -0.9);
-  ctx.rotate((o.lean || 0) * 0.22); // the lean: hips and shoulders show where he wants to go
-  rr(-26, -86, 52, 22, 8); ctx.fillStyle = '#15151A'; ctx.fill(); // shorts
-  // arms
-  for (const sd of [-1, 1]) {
-    ctx.save(); ctx.translate(sd * 30, -142); ctx.rotate(sd * (0.25 + kick * 0.5) + swing * 0.3 * sd);
-    rr(-8, 0, 16, 22, 7); ctx.fillStyle = team.kit; ctx.fill();
-    rr(-7, 18, 14, 30, 7); ctx.fillStyle = C.skin[0]; ctx.fill(); ctx.restore();
-  }
-  rr(-34, -150, 68, 70, 16); kitFill(team, -34, -150, 68, 70); // back of the shirt
-  ctx.font = `bold 30px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 5; ctx.strokeStyle = '#15151A';
-  ctx.strokeText(String(o.number || 9), 0, -112); ctx.fillStyle = C.chalk; ctx.fillText(String(o.number || 9), 0, -112);
-  ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 2; rr(-34, -150, 68, 70, 16); ctx.stroke();
-  // head from behind: neck, ears, hair
-  rr(-8, -160, 16, 14, 5); ctx.fillStyle = C.skin[1]; ctx.fill();
-  ctx.fillStyle = C.skin[1]; ctx.beginPath(); ctx.ellipse(-17, -176, 4, 6, 0, 0, 7); ctx.ellipse(17, -176, 4, 6, 0, 0, 7); ctx.fill();
-  ctx.fillStyle = '#2B1B12'; ctx.beginPath(); ctx.ellipse(0, -180, 17, 20, 0, 0, 7); ctx.fill();
-  ctx.fillStyle = '#3D281C'; ctx.beginPath(); ctx.ellipse(-5, -188, 8, 6, -0.4, 0, 7); ctx.fill();
-  ctx.restore();
+  const i = TEAMS.indexOf(team);
+  drawRealTaker(ctx, x, y, s, team, { ...o, name: NAMES[i] ?? 'Vale', skin: i });
 }
-/** The keeper, seen from the front: body centre at (x, y), rotated by rot when diving. */
-function drawKeeper(x: number, y: number, team: Loose, rot: number, dived: boolean, s: number = 1) {
-  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
-  ctx.save(); ctx.scale(1, 0.25); ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(0, Math.max(40, (GY - y) / s) * 4, 26, 26, 0, 0, 7); ctx.fill(); ctx.restore();
-  ctx.rotate(rot);
-  const reach = dived ? 1 : 0;
-  // legs: wide stance standing, together when diving
-  for (const sd of [-1, 1]) {
-    ctx.save(); ctx.translate(sd * 7, 16); ctx.rotate(sd * (0.35 - reach * 0.25));
-    rr(-5, 0, 10, 24, 4); ctx.fillStyle = team.gk; ctx.fill();
-    rr(-6, 20, 12, 7, 3); ctx.fillStyle = '#111'; ctx.fill(); ctx.restore();
-  }
-  rr(-15, 10, 30, 12, 4); ctx.fillStyle = '#15151A'; ctx.fill();
-  // arms and big chalk gloves: out wide when set, overhead when diving
-  for (const sd of [-1, 1]) {
-    ctx.save(); ctx.translate(sd * 15, -14); ctx.rotate(-sd * (reach ? 2.8 : 1.95));
-    rr(-4.5, 0, 9, 26, 4); ctx.fillStyle = team.gk; ctx.fill();
-    rr(-8, 22, 16, 15, 6); ctx.fillStyle = C.chalk; ctx.fill();
-    ctx.strokeStyle = '#1B1B1B'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
-  }
-  rr(-17, -20, 34, 34, 9); ctx.fillStyle = team.gk; ctx.fill();
-  rr(-17, -20, 34, 5, 3); ctx.fillStyle = C.chalk; ctx.fill(); // light collar
-  ctx.fillStyle = team.kit; rr(-5, -8, 10, 10, 3); ctx.fill(); // club badge
-  ctx.fillStyle = C.skin[2]; ctx.beginPath(); ctx.ellipse(0, -31, 10, 11, 0, 0, 7); ctx.fill();
-  ctx.fillStyle = '#1B1B1B'; ctx.beginPath(); ctx.ellipse(0, -38, 10, 5, 0, Math.PI, 0); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.fillRect(-5, -32, 3, 3); ctx.fillRect(2, -32, 3, 3);
-  ctx.restore();
+/** The keeper, face on: body point at (x, y); dive 0..1 from set to full stretch, high for a jump. */
+function drawKeeper(x: number, y: number, team: Loose, rot: number, dive: number, s: number = 1, high = false) {
+  drawRealKeeper(ctx, x, y, s * 0.46, team, rot, dive, high, TEAMS.indexOf(team) + 1);
 }
 function drawBall(x: number, y: number, r: number, spin: Loose) {
   ctx.save(); ctx.translate(x, y);
@@ -622,7 +571,8 @@ function drawPlay() {
   const kTeam = s.kickTurn === 'shoot' ? them : me;
   const k = s.keeper;
   const kp = toScreen(k.x, k.y);
-  drawKeeper(kp.x, kp.y, kTeam, k.rot, k.dived && (Math.abs(k.x) > 30 || k.y > 60), 1.5);
+  const dive = k.dived ? clamp((Math.abs(k.x) + Math.max(0, k.y - 45)) / 70, 0, 1) : 0;
+  drawKeeper(kp.x, kp.y, kTeam, k.rot, dive, 1.5, k.dived && k.y > 62 && Math.abs(k.x) < 45);
   // the gold spot under the ball while aiming
   if (s.phase === 'aim') {
     const p = 0.5 + 0.5 * Math.sin(s.t * 4);
@@ -644,8 +594,8 @@ function drawPlay() {
       ctx.strokeStyle = C.cyan; ctx.lineWidth = 3;
       for (let i = 0; i < 8; i++) { const a = i * 0.785; ctx.beginPath(); ctx.moveTo(p.x + Math.cos(a) * 10, p.y + Math.sin(a) * 10); ctx.lineTo(p.x + Math.cos(a) * 22, p.y + Math.sin(a) * 22); ctx.stroke(); }
     }
-  } else if (!b) drawBall(270, 800, 24, 0);
-  drawTaker(tk.x, tk.y, 0.9, tteam, { lean: tk.lean, kick: tk.kick, run: tk.run, running: s.phase === 'runup', number: tk.team === s.team ? 10 : 7 });
+  } else if (!b) drawBall(270, 803, 15, 0);
+  drawTaker(tk.x, tk.y, 1.15, tteam, { lean: tk.lean, kick: tk.kick, run: tk.run, running: s.phase === 'runup', number: tk.team === s.team ? 10 : 7 });
   if (s.phase === 'aim' && s.aim.keys) { // keyboard: the aim mark in the goal and a power bar
     const g = goalPoint(s.aim.u, s.aim.v);
     ctx.strokeStyle = C.gold; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(g.x, g.y, 12, 0, 7); ctx.stroke();
@@ -693,12 +643,12 @@ const scenes: Record<string, { update(dt: number): void; draw(): void }> = {
     draw() {
       ctx.drawImage(stadium(), 0, 0, W, H); ctx.fillStyle = 'rgba(8,16,36,0.75)'; ctx.fillRect(0, 0, W, H);
       text('Figures', 270, 40, 28, C.gold);
-      drawTaker(100, 330, 1, TEAMS[0], { number: 10 }); text('Taker (yours)', 100, 352, 16, C.chalk);
-      drawTaker(270, 330, 1, TEAMS[3], { lean: 0.8, number: 7 }); text('Taker (leaning)', 270, 352, 16, C.chalk);
+      drawTaker(100, 320, 1, TEAMS[0], { number: 10 }); text('Taker (yours)', 100, 352, 16, C.chalk);
+      drawTaker(270, 320, 1, TEAMS[3], { lean: 0.8, number: 7 }); text('Taker (leaning)', 270, 352, 16, C.chalk);
       drawBall(440, 280, 34, 0.4); text('Ball', 440, 352, 16, C.chalk);
-      drawKeeper(110, 470, TEAMS[1], 0, false, 1.4); text('Keeper (set)', 110, 548, 16, C.chalk);
-      drawKeeper(290, 470, TEAMS[1], -1.2, true, 1.4); text('Keeper (diving)', 290, 548, 16, C.chalk);
-      drawKeeper(450, 470, TEAMS[2], 0, true, 1.4); text('Keeper (high)', 450, 548, 16, C.chalk);
+      drawKeeper(100, 470, TEAMS[1], 0, 0, 1.4); text('Keeper (set)', 110, 548, 16, C.chalk);
+      drawKeeper(290, 470, TEAMS[1], 1.2, 1, 1.4); text('Keeper (diving)', 290, 548, 16, C.chalk);
+      drawKeeper(450, 480, TEAMS[2], 0, 1, 1.4, true); text('Keeper (high)', 450, 548, 16, C.chalk);
       TEAMS.forEach((t, i) => { const x = 70 + (i % 4) * 133, y = 640 + Math.floor(i / 4) * 140; drawCrest(x, y, 64, t); text(t.name, x, y + 52, 15, C.chalk); });
     },
   },

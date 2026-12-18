@@ -1,5 +1,5 @@
 browser	/usr/bin/google-chrome
-time	2026-12-18 14:44:00
+time	2026-12-18 14:47:28
 render	cheap
 ua	HeadlessChrome/158.0.0.0
 scene	0	title
@@ -9,141 +9,143 @@ state	1	select	{"t":0,"score":0,"gained":"","team":0,"opp":5,"diff":1,"home":[],
 scene	5	play
 state	5	play	{"t":0,"score":0,"gained":"","team":0,"opp":5,"diff":1,"home":[],"away":[],"turn":"shoot","phase":"aim","pt":0,"kicks":0,"ball":null,"keeper":{"x":0,"y":40,"tx":0,"ty":40,"speed":0,"delay":0,"late":fa
 playinput	8	Space
-frame	3481	52d16c28
-frame	3482	66a01c6c
-frame	3483	b20c6982
-frame	3484	806c413f
-frame	3485	2af1e382
-frame	3486	87c778a4
-frame	3487	53d6a308
-frame	3488	1d6abe06
-frame	3489	25639ab7
-frame	3490	c8360bd0
-frame	3491	73aea543
-frame	3492	5b217dd9
-frame	3493	38af6d2f
-frame	3494	a855cf11
-frame	3495	90001829
-frame	3496	faa1e6c8
-frame	3497	15c35f2c
-frame	3498	9dcd498c
-frame	3499	450c5957
-frame	3500	d73d8aca
-frame	3501	84988fb4
-frame	3502	9573bba5
-frame	3503	6ddbcd2d
-frame	3504	a214050a
-frame	3505	b70d705b
-frame	3506	4c510f04
-frame	3507	2c3b9587
-frame	3508	df8768eb
-frame	3509	50b21be8
-frame	3510	77a14418
-frame	3511	5ac62425
-frame	3512	6644cffb
-frame	3513	e1cf8c90
-frame	3514	33ad794c
-frame	3515	5eb10730
-frame	3516	b47efbf8
-frame	3517	d9ee014f
-frame	3518	525224cf
-frame	3519	9eff2876
-frame	3520	a582c192
-frame	3521	eb13c1fa
-frame	3522	b4bf8207
-frame	3523	739afd0b
-frame	3524	16214d89
-frame	3525	6c8ba315
-frame	3526	83d4dff2
-frame	3527	44981d0a
-frame	3528	8e478a9d
-frame	3529	f74ea5b1
-frame	3530	d1768597
-frame	3531	a3b52e5a
-frame	3532	3719fa6b
-frame	3533	6670ebe6
-frame	3534	ff9cc60d
-frame	3535	5955f494
-frame	3536	e59b9260
-frame	3537	59d3f28
-frame	3538	729b706
-frame	3539	ccc32235
-frame	3540	4664a465
-frame	3541	52bc78ae
-frame	3542	75c4c412
-frame	3543	45a32b34
-frame	3544	2d5f0bbd
-frame	3545	f9081eb7
-frame	3546	465562aa
-frame	3547	ac0a33c3
-frame	3548	d70ddcec
-frame	3549	5cb9459c
-frame	3550	c203f7a1
-frame	3551	8872d692
-frame	3552	e5c14303
-frame	3553	b3ce026e
-frame	3554	122ad744
-frame	3555	71cf8d02
-frame	3556	ecbd7e81
-frame	3557	a6a0487c
-frame	3558	8cd26fd6
-frame	3559	d02e38ec
-frame	3560	889eb26b
-frame	3561	d41f5cae
-frame	3562	72a6b1e2
-frame	3563	53901135
-frame	3564	650be65
-frame	3565	c209c8c7
-frame	3566	3e4011f2
-frame	3567	6499c2cd
-frame	3568	362db890
-frame	3569	91d1e60e
-frame	3570	a4dd3c31
-frame	3571	bf31e68d
-frame	3572	456682b6
-frame	3573	6d705a19
-frame	3574	260d1b98
-frame	3575	7cacdacc
-frame	3576	8a88072c
-frame	3577	9d664c11
-frame	3578	199f4eec
-frame	3579	6416d793
-frame	3580	739373da
-frame	3581	1a734bb
-frame	3582	de742bbd
-frame	3583	4f78f2f3
-frame	3584	ba40e225
-frame	3585	2b66430f
-frame	3586	2c7ac939
-frame	3587	15002602
-frame	3588	8aa1af83
-frame	3589	a5f0ed9b
-frame	3590	7106a908
-frame	3591	16321d43
-frame	3592	a46b72fd
-frame	3593	e365be5e
-frame	3594	f2e0b48e
-frame	3595	5963c4a0
-frame	3596	bf96b5c1
-frame	3597	202fb7cf
-frame	3598	38fd7e3
-frame	3599	1cb71f1f
-frame	3600	786c2f2b
+frame	3481	e3850ba
+frame	3482	697ad8aa
+frame	3483	7380b53b
+frame	3484	18e616d7
+frame	3485	643c66bd
+frame	3486	7075f718
+frame	3487	79a3de1
+frame	3488	3c82626e
+frame	3489	a766abe1
+frame	3490	1d55d4f9
+frame	3491	9748d9b5
+frame	3492	adecc0a4
+frame	3493	ba196aa9
+frame	3494	5b6b629f
+frame	3495	9b5b0b4e
+frame	3496	24251681
+frame	3497	7dbdc6d6
+frame	3498	a6633b2
+frame	3499	36c30a96
+frame	3500	d5d5f855
+frame	3501	c89a44b5
+frame	3502	6bad4762
+frame	3503	6eb68d07
+frame	3504	1b4a22ab
+frame	3505	952f0843
+frame	3506	436a39f
+frame	3507	bb7b52be
+frame	3508	7b65a40a
+frame	3509	7923c245
+frame	3510	77465a3e
+frame	3511	8f9e8355
+frame	3512	6b9d34e3
+frame	3513	7d0f62f7
+frame	3514	e832a8ad
+frame	3515	66debe73
+frame	3516	e4ee6b2e
+frame	3517	25bd4f51
+frame	3518	e2800e52
+frame	3519	e064f04e
+frame	3520	fdf9b8a5
+frame	3521	6a426cb7
+frame	3522	157bed3e
+frame	3523	bb729b87
+frame	3524	db0cfba8
+frame	3525	bcc91c33
+frame	3526	d1f8382a
+frame	3527	a5b5dc0
+frame	3528	b652cca1
+frame	3529	15a774b9
+frame	3530	3f8eb7cc
+frame	3531	846d297e
+frame	3532	b70e0a68
+frame	3533	a0e829b8
+frame	3534	9edc835e
+frame	3535	55487ad5
+frame	3536	d570bf71
+frame	3537	d8263878
+frame	3538	34eba4f0
+frame	3539	90d94752
+frame	3540	d1277ddd
+frame	3541	975ff837
+frame	3542	c0a493d0
+frame	3543	b443e2ce
+frame	3544	84d91cf8
+frame	3545	b770012f
+frame	3546	99b60b30
+frame	3547	3a253f31
+frame	3548	f3ca4bab
+frame	3549	5dafe320
+frame	3550	c856a531
+frame	3551	55d6e678
+frame	3552	f412d195
+frame	3553	abc39fa1
+frame	3554	40678337
+frame	3555	e472366c
+frame	3556	3ef6e299
+frame	3557	ef76964d
+frame	3558	1e5ff3d7
+frame	3559	eb665bce
+frame	3560	627fa36f
+frame	3561	faebc440
+frame	3562	c725f26c
+frame	3563	5c6f7ba4
+frame	3564	e10e00a5
+frame	3565	41259033
+frame	3566	43d3bff
+frame	3567	cad08420
+frame	3568	df289275
+frame	3569	4e7557cc
+frame	3570	9450d2d5
+frame	3571	977be348
+frame	3572	ca942610
+frame	3573	807c2806
+frame	3574	79fc35fd
+frame	3575	cd004817
+frame	3576	763b3cdd
+frame	3577	3a026758
+frame	3578	fb8e3130
+frame	3579	e8dffe3a
+frame	3580	e9b67090
+frame	3581	233f9d79
+frame	3582	75843c8d
+frame	3583	174d2a23
+frame	3584	1e8c767e
+frame	3585	817a9b81
+frame	3586	575d8cee
+frame	3587	6f5123ec
+frame	3588	9cf80eac
+frame	3589	2dba9594
+frame	3590	ebc4e05a
+frame	3591	61cbcbaf
+frame	3592	ccb1979e
+frame	3593	1fe00d2f
+frame	3594	7cfda857
+frame	3595	1d3b3864
+frame	3596	bf2d9756
+frame	3597	a1087928
+frame	3598	a3d962f4
+frame	3599	5ed466b
+frame	3600	467d944a
 state	3600	play	{"t":59.78,"score":2,"gained":"","team":0,"opp":5,"diff":1,"home":[true,false,true],"away":[true,true,true],"turn":"shoot","phase":"aim","pt":40.15,"kicks":6,"ball":null,"keeper":{"x":3.13,"y":40,"tx"
+digits	log	800 30px "Trebuchet MS", system-ui, sans-serif	proportional	7.515
 digits	log	bold 30px "Trebuchet MS", "Segoe UI", system-ui, sans-serif	proportional	7.354
 loop	log	none	no loop() step was marked
 first	log	none	no state.beat
 pressure	none	the game set no number state.margin in play
-steptime	3600	0.003	1.100
-frametime	60	3.0	5.4	300	0	0
-done	3600	play	stop	60.0	1372
+steptime	3600	0.004	3.600
+frametime	60	3.3	11.9	60	0	0
+done	3600	play	stop	60.0	1477
 measured	1280x720
-text	play	canvas	573,582,597,599	29.4	16.11	inside	10
+text	play	canvas	570,544,600,550	10.3	16.47	inside	OKAFOR
+text	play	canvas	570,555,601,575	37.5	15.70	inside	10
 text	play	canvas	491,24,521,36	22.5	16.88	inside	RCR
 text	play	canvas	771,23,784,40	32.6	16.90	inside	2
 text	play	canvas	491,60,525,72	22.5	15.54	inside	MGT
 text	play	canvas	771,59,784,77	32.6	16.13	inside	3
 text	play	canvas	604,692,679,705	23.6	11.61	inside	Your kick
-screen	3600	play	3f0583d7	drawn
+screen	3600	play	ab4ec12f	drawn
 uncaught	0
-shot	/home/user/penalty-game/production/qa/evidence/grow-spot-kick/story.png	194003
+shot	/home/user/penalty-game/production/qa/evidence/grow-spot-kick/story.png	203082

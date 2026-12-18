@@ -12,6 +12,9 @@ that builds a debug APK and uploads it as an artifact.
 Make it run on every push, and fix it until the build passes.
 Don't ask me design questions. Choose sensible defaults.
 
+After the first look: "Didn't like the screenshot you send"
+After the second look: "Nah I don't like that. I want like a real keeper and player, not this childish"
+
 **Pitch:** A thumb-sized penalty shootout: flick the ball past a keeper who reads your run-up, then dive the other way when it's your turn in goal — five each, then sudden death.
 
 **Genre:** arcade sports (penalty shootout) *(inferred (strong))*
@@ -25,7 +28,7 @@ Don't ask me design questions. Choose sensible defaults.
 **Intent:** staged failure — no; payoff builds — sudden death *(provisional)*
 
 ## Look and references
-- Look: bright floodlit night stadium in flat vector with soft shading; pitch in two greens striped, white chalk lines, a deep navy sky with four warm floodlight halos (the signature detail: light flares that pulse on a goal). Players drawn as chunky rounded figures (head, torso in team kit, shorts, socks, boots); the keeper wears gloves and a contrasting kit. Palette roles: player team kit = the chosen team's colours, threat (keeper) = contrasting kit, ground = greens, accent = warm floodlight gold (#FFC94A) for score, sweet spot and UI. Every figure drawn, no emoji, no plain circles; the ball has its panel pattern. *(guessed)*
+- Look: a floodlit night stadium, close camera behind the taker with a big goal; the keeper and the taker are drawn as realistic athletes, not cartoons: adult proportions (about eight heads tall), shaded, tapered limbs with muscle shape, kit folds, a name and number on the taker's back, a keeper with a real face, long sleeves, fingered gloves and real set, dive and jump poses. Pitch in two greens striped, white chalk lines, a navy sky with four floodlight halos (the signature detail: they pulse on a goal). Gold #FFC94A for goals and the current turn, cyan for saves, steel for misses. Every figure drawn, no emoji; the ball has its panel pattern and true scale.
 - References: none named; general arcade football mobile games for timing and swipe feel only. *(guessed)*
 - View: 2D · Camera: static, behind the penalty taker looking at the goal, portrait phone layout (pseudo-3D scale on the ball as it travels). *(provisional)*
 
@@ -69,6 +72,7 @@ Easy keeper guesses mostly at random and reacts slowly; you score ~80%. Normal r
 ## Avoid
 - Real teams, players, leagues, crests or kits
 - Asking design questions: take sensible defaults
+- Childish, chunky or cartoon figures: the keeper and player look real
 
 ## Out of scope
 - Real teams, leagues and seasons: grow it
