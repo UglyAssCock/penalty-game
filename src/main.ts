@@ -185,7 +185,7 @@ function beginTurn() {
   if (s.turn === 'shoot') {
     s.phase = 'aim';
     s.aim = { u: 0, v: 0.45, charge: 0, charging: false, keys: false };
-    s.taker = { team: s.team, x: 205, y: 880, lean: 0, kick: 0, run: 0 };
+    s.taker = { team: s.team, x: 196, y: 890, lean: 0, kick: 0, run: 0 };
   } else {
     s.phase = 'runup';
     s.taker = { team: s.opp, x: 150, y: 952, lean: 0, kick: 0, run: 0 };
@@ -275,14 +275,19 @@ function updateBall(dt: number) {
     finishKick(b.res);
   }
 }
-function persp(f: number) { return 1 / (1 + 1.6 * f); }
-function goalPoint(u: number, v: number) { return { x: 270 + u * 150, y: 500 - v * 100 }; }
+// The stage: the goal's ground line and its screen scale. Rules work in goal units (150 px half
+// width, 100 px high); the camera stands close, so they are drawn larger.
+const GX = 270, GY = 470, SX = 1.45, SY = 1.5;
+/** A goal-plane point in rule units (x from the centre, y up) as a screen point. */
+function toScreen(x: number, y: number) { return { x: GX + x * SX, y: GY - y * SY }; }
+function persp(f: number) { return 1 / (1 + 0.8 * f); }
+function goalPoint(u: number, v: number) { return toScreen(u * 150, v * 100); }
 function ballScreen(b: Loose) { // where a flying ball is drawn: perspective, an arc and the curve
   if (b.res) return { x: b.x, y: b.y, r: b.r };
   const f = b.t / b.T, sc = persp(f), q = (1 - sc) / (1 - persp(1));
   const end = goalPoint(b.u, b.v);
   const arc = 46 * (1 - clamp(b.p, 0, 1) * 0.6) * Math.sin(Math.PI * q);
-  return { x: lerp(270, end.x, q) + b.curve * 150 * Math.sin(Math.PI * q), y: lerp(800, end.y, q) - arc, r: 24 * sc };
+  return { x: lerp(270, end.x, q) + b.curve * 150 * SX * Math.sin(Math.PI * q), y: lerp(800, end.y, q) - arc, r: 24 * sc };
 }
 
 function playUpdate(dt: number) {
@@ -342,7 +347,7 @@ function keeperInput() {
     const tx = clamp(sw.dx / 70, -1, 1) * 110, ty = clamp(40 + (-sw.dy) * 0.5, 25, 80);
     playerDives(tx, ty); return;
   }
-  for (const t of taps) { if (t.y > 120) { playerDives((t.x - 270), clamp(500 - t.y, 25, 80)); return; } }
+  for (const t of taps) { if (t.y > 120) { playerDives((t.x - GX) / SX, clamp((GY - t.y) / SY, 25, 80)); return; } }
   const high = down.has('ArrowUp');
   if (pressed('ArrowLeft')) playerDives(-110, high ? 72 : 35);
   else if (pressed('ArrowRight')) playerDives(110, high ? 72 : 35);
@@ -359,46 +364,49 @@ function stadium() { // the still part of the stage, drawn once
   const sky = g.createLinearGradient(0, 0, 0, 260); sky.addColorStop(0, '#081024'); sky.addColorStop(1, C.navy);
   g.fillStyle = sky; g.fillRect(0, 0, W, 260);
   // stands: three tiers, a roofline, the crowd as small rounded heads
-  g.fillStyle = '#16213B'; g.fillRect(0, 196, W, 20);
+  g.fillStyle = '#16213B'; g.fillRect(0, 170, W, 18);
   for (let tier = 0; tier < 3; tier++) {
-    const y0 = 216 + tier * 72; g.fillStyle = tier % 2 ? C.slate : '#1A2642'; g.fillRect(0, y0, W, 72);
+    const y0 = 188 + tier * 72; g.fillStyle = tier % 2 ? C.slate : '#1A2642'; g.fillRect(0, y0, W, 72);
   }
   let x = 7; const lcg = () => (x = (x * 16807) % 2147483647) / 2147483647;
   const crowd = ['#C8102E', '#2747B5', '#E4572E', '#F4F1E8', '#6C3483', '#2E7D32', '#3B4A6B', '#8A97B0', '#C2185B'];
   for (let row = 0; row < 15; row++) {
-    const y = 226 + row * 14.4;
+    const y = 197 + row * 14;
     for (let i = 0; i < 46; i++) {
       const cx = i * 12 + (row % 2) * 6 + lcg() * 3;
-      g.globalAlpha = 0.55 + lcg() * 0.25;
+      g.globalAlpha = 0.5 + lcg() * 0.25;
       g.fillStyle = crowd[Math.floor(lcg() * crowd.length)]; g.beginPath(); g.roundRect(cx - 4, y + 3, 8, 7, 3); g.fill();
       g.fillStyle = C.skin[Math.floor(lcg() * 3)]; g.beginPath(); g.ellipse(cx, y, 3.2, 3.6, 0, 0, 7); g.fill();
     }
   }
   g.globalAlpha = 1;
-  // boards
-  g.fillStyle = '#101A30'; g.fillRect(0, 432, W, 30);
-  g.font = `bold 15px ${FONT}`; g.textBaseline = 'middle'; g.textAlign = 'center';
-  for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? '#8A97B0' : C.chalk; g.fillText(i % 2 ? 'PLAY FAIR' : 'SPOT KICK', 68 + i * 135, 448); }
+  // boards: club-neutral panels with a chevron, no words to fight the goal
+  for (let i = 0; i < 6; i++) {
+    const x0 = i * 90; g.fillStyle = i % 2 ? '#14213D' : '#1C2C50'; g.fillRect(x0, 404, 90, 26);
+    g.fillStyle = i % 2 ? 'rgba(255,201,74,0.55)' : 'rgba(244,241,232,0.35)';
+    g.beginPath(); g.moveTo(x0 + 30, 410); g.lineTo(x0 + 45, 417); g.lineTo(x0 + 60, 410); g.lineTo(x0 + 60, 416); g.lineTo(x0 + 45, 424); g.lineTo(x0 + 30, 416); g.fill();
+  }
   // pitch with stripes in perspective
-  const top = 462;
+  const top = 430;
   for (let i = 0; i < 12; i++) {
     const y0 = top + (H - top) * Math.pow(i / 12, 1.55), y1 = top + (H - top) * Math.pow((i + 1) / 12, 1.55);
     g.fillStyle = i % 2 ? C.pitchB : C.pitchA; g.fillRect(0, y0, W, y1 - y0 + 1);
   }
   g.strokeStyle = C.chalk; g.lineWidth = 3; g.lineJoin = 'round';
-  g.beginPath(); g.moveTo(0, 500); g.lineTo(W, 500); g.stroke();
-  g.beginPath(); g.moveTo(58, 500); g.lineTo(34, 566); g.lineTo(506, 566); g.lineTo(482, 500); g.stroke();
-  g.beginPath(); g.moveTo(-60, 500); g.lineTo(-170, 960); g.moveTo(600, 500); g.lineTo(710, 960); g.stroke();
-  g.fillStyle = C.chalk; g.beginPath(); g.ellipse(270, 818, 9, 4, 0, 0, 7); g.fill();
+  g.beginPath(); g.moveTo(0, GY); g.lineTo(W, GY); g.stroke();                       // goal line
+  g.beginPath(); g.moveTo(0, 548); g.lineTo(W, 548); g.stroke();                     // six-yard line
+  g.lineWidth = 4; g.beginPath(); g.moveTo(0, 912); g.lineTo(W, 912); g.stroke();    // edge of the box
+  g.beginPath(); g.ellipse(270, 818, 260, 130, 0, 0.82, Math.PI - 0.82); g.stroke(); // the arc
+  g.fillStyle = C.chalk; g.beginPath(); g.ellipse(270, 818, 10, 4.5, 0, 0, 7); g.fill();
   // vignette
   const v = g.createRadialGradient(270, 560, 200, 270, 560, 640);
   v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.45)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
   bg = c; return c;
 }
 function floodlights(pulse: number) {
-  const towers = [[34, 148], [118, 132], [422, 132], [506, 148]];
+  const towers = [[34, 146], [118, 134], [422, 134], [506, 146]];
   for (const [x, y] of towers) {
-    ctx.fillStyle = '#2A3656'; ctx.fillRect(x - 3, y + 14, 6, 60);
+    ctx.fillStyle = '#2A3656'; ctx.fillRect(x - 3, y + 12, 6, 26);
     const h = ctx.createRadialGradient(x, y, 4, x, y, 90 + pulse * 70);
     h.addColorStop(0, `rgba(255,214,120,${0.55 + pulse * 0.4})`); h.addColorStop(1, 'rgba(255,201,74,0)');
     ctx.fillStyle = h; ctx.fillRect(x - 170, y - 170, 340, 340);
@@ -411,25 +419,30 @@ function drawNet(b: Loose) {
   // back panel (further away, so higher and narrower), sides, roof; bulges where a goal hits
   const bulgeX = b && b.res === 'goal' ? goalPoint(b.u, b.v).x : -999;
   const amt = b && b.res === 'goal' ? Math.max(0, 1 - b.after * 1.2) * 9 : 0;
-  ctx.strokeStyle = 'rgba(174,184,196,0.55)'; ctx.lineWidth = 1.5;
-  ctx.fillStyle = 'rgba(14,26,51,0.35)'; ctx.fillRect(140, 414, 260, 78);
-  for (let i = 0; i <= 13; i++) {
-    const x = 140 + i * 20, d = amt * Math.exp(-((x - bulgeX) ** 2) / 900);
-    ctx.beginPath(); ctx.moveTo(x, 414 - d * 0.3); ctx.quadraticCurveTo(x, 453, x, 492 - d * 0.3); ctx.stroke();
+  // front frame 52..488 x 320..470; back panel set in and up
+  const L = GX - 150 * SX, Rt = GX + 150 * SX, T = GY - 100 * SY, BL = 26, BT = 22, BB = 10;
+  ctx.strokeStyle = 'rgba(174,184,196,0.5)'; ctx.lineWidth = 1.5;
+  ctx.fillStyle = 'rgba(14,26,51,0.4)'; ctx.fillRect(L + BL, T + BT, Rt - L - 2 * BL, GY - BB - T - BT);
+  for (let i = 0; i <= 16; i++) {
+    const x = L + BL + i * (Rt - L - 2 * BL) / 16, d = amt * Math.exp(-((x - bulgeX) ** 2) / 1600);
+    ctx.beginPath(); ctx.moveTo(x, T + BT - d * 0.3); ctx.quadraticCurveTo(x + d * 0.2, (T + GY) / 2, x, GY - BB - d * 0.3); ctx.stroke();
   }
-  for (let j = 0; j <= 6; j++) { const y = 414 + j * 13; ctx.beginPath(); ctx.moveTo(140, y); ctx.lineTo(400, y); ctx.stroke(); }
-  for (let j = 0; j <= 6; j++) { // side panels and roof
-    const f = j / 6;
-    ctx.beginPath(); ctx.moveTo(120, 400 + f * 100); ctx.lineTo(140, 414 + f * 78); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(420, 400 + f * 100); ctx.lineTo(400, 414 + f * 78); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(120 + f * 300, 400); ctx.lineTo(140 + f * 260, 414); ctx.stroke();
+  for (let j = 0; j <= 8; j++) { const y = T + BT + j * (GY - BB - T - BT) / 8; ctx.beginPath(); ctx.moveTo(L + BL, y); ctx.lineTo(Rt - BL, y); ctx.stroke(); }
+  for (let j = 0; j <= 8; j++) { // side panels and roof
+    const f = j / 8;
+    ctx.beginPath(); ctx.moveTo(L, T + f * (GY - T)); ctx.lineTo(L + BL, T + BT + f * (GY - BB - T - BT)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(Rt, T + f * (GY - T)); ctx.lineTo(Rt - BL, T + BT + f * (GY - BB - T - BT)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(L + f * (Rt - L), T); ctx.lineTo(L + BL + f * (Rt - L - 2 * BL), T + BT); ctx.stroke();
   }
 }
 function drawPosts() {
-  ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(116, 497, 308, 6);
-  ctx.fillStyle = C.chalk; ctx.strokeStyle = '#C9CED6'; ctx.lineWidth = 2;
-  rr(115, 396, 8, 106, 3); ctx.fill(); rr(417, 396, 8, 106, 3); ctx.fill(); rr(115, 396, 310, 8, 3); ctx.fill();
-  ctx.fillStyle = '#C9CED6'; ctx.fillRect(121, 404, 2, 96); ctx.fillRect(423, 404, 2, 96);
+  const L = GX - 150 * SX, Rt = GX + 150 * SX, T = GY - 100 * SY, P = 10;
+  ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(L - 4, GY - 2, Rt - L + 8, 7);
+  ctx.fillStyle = C.chalk;
+  rr(L - P / 2, T - P / 2, P, GY - T + P / 2, 4); ctx.fill(); rr(Rt - P / 2, T - P / 2, P, GY - T + P / 2, 4); ctx.fill();
+  rr(L - P / 2, T - P / 2, Rt - L + P, P, 4); ctx.fill();
+  ctx.fillStyle = '#C9CED6'; ctx.fillRect(L + 1, T + P / 2, 3, GY - T - P / 2); ctx.fillRect(Rt + 1, T + P / 2, 3, GY - T - P / 2);
+  ctx.fillRect(L, T + 1, Rt - L, 3);
 }
 
 // ---- Drawing: figures ----------------------------------------------------------------------
@@ -482,7 +495,7 @@ function drawTaker(x: number, y: number, s: number, team: Loose, o: Loose = {}) 
 /** The keeper, seen from the front: body centre at (x, y), rotated by rot when diving. */
 function drawKeeper(x: number, y: number, team: Loose, rot: number, dived: boolean, s: number = 1) {
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
-  ctx.save(); ctx.scale(1, 0.25); ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(0, (500 - y) * 4 / s + 160, 26, 26, 0, 0, 7); ctx.restore();
+  ctx.save(); ctx.scale(1, 0.25); ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(0, Math.max(40, (GY - y) / s) * 4, 26, 26, 0, 0, 7); ctx.fill(); ctx.restore();
   ctx.rotate(rot);
   const reach = dived ? 1 : 0;
   // legs: wide stance standing, together when diving
@@ -608,7 +621,8 @@ function drawPlay() {
   drawPosts();
   const kTeam = s.kickTurn === 'shoot' ? them : me;
   const k = s.keeper;
-  drawKeeper(270 + k.x, 500 - k.y, kTeam, k.rot, k.dived && (Math.abs(k.x) > 30 || k.y > 60));
+  const kp = toScreen(k.x, k.y);
+  drawKeeper(kp.x, kp.y, kTeam, k.rot, k.dived && (Math.abs(k.x) > 30 || k.y > 60), 1.5);
   // the gold spot under the ball while aiming
   if (s.phase === 'aim') {
     const p = 0.5 + 0.5 * Math.sin(s.t * 4);
@@ -621,7 +635,7 @@ function drawPlay() {
     const p = ballScreen(b);
     if (!b.res) { // shadow on the grass, then a short trail
       const f = b.t / b.T, q = (1 - persp(f)) / (1 - persp(1)), end = goalPoint(b.u, 0);
-      ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(lerp(270, end.x, q), lerp(812, 500, q), p.r, p.r * 0.35, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(lerp(270, end.x, q), lerp(812, GY, q), p.r, p.r * 0.35, 0, 0, 7); ctx.fill();
       s.trail.push(p); if (s.trail.length > 7) s.trail.shift();
       s.trail.forEach((q2: Loose, i: number) => { ctx.fillStyle = `rgba(244,241,232,${0.06 * i})`; ctx.beginPath(); ctx.arc(q2.x, q2.y, q2.r * 0.9, 0, 7); ctx.fill(); });
     }
@@ -631,7 +645,7 @@ function drawPlay() {
       for (let i = 0; i < 8; i++) { const a = i * 0.785; ctx.beginPath(); ctx.moveTo(p.x + Math.cos(a) * 10, p.y + Math.sin(a) * 10); ctx.lineTo(p.x + Math.cos(a) * 22, p.y + Math.sin(a) * 22); ctx.stroke(); }
     }
   } else if (!b) drawBall(270, 800, 24, 0);
-  drawTaker(tk.x, tk.y, 1, tteam, { lean: tk.lean, kick: tk.kick, run: tk.run, running: s.phase === 'runup', number: tk.team === s.team ? 10 : 7 });
+  drawTaker(tk.x, tk.y, 0.9, tteam, { lean: tk.lean, kick: tk.kick, run: tk.run, running: s.phase === 'runup', number: tk.team === s.team ? 10 : 7 });
   if (s.phase === 'aim' && s.aim.keys) { // keyboard: the aim mark in the goal and a power bar
     const g = goalPoint(s.aim.u, s.aim.v);
     ctx.strokeStyle = C.gold; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(g.x, g.y, 12, 0, 7); ctx.stroke();
@@ -643,6 +657,10 @@ function drawPlay() {
   ctx.restore();
   hud();
   // what to do now, in the thumb third
+  if (s.phase === 'aim' || s.phase === 'runup' || s.phase === 'sflight') {
+    const fd = ctx.createLinearGradient(0, 880, 0, 960); fd.addColorStop(0, 'rgba(8,16,36,0)'); fd.addColorStop(1, 'rgba(8,16,36,0.7)');
+    ctx.fillStyle = fd; ctx.fillRect(0, 880, W, 80);
+  }
   if (s.phase === 'aim') {
     shadowText(s.kicks === 0 ? 'Swipe the ball toward the goal' : 'Your kick', 270, 930, s.kicks === 0 ? 24 : 22, C.chalk);
     if (s.kicks < 2 && !s.aim.keys) { // the hint: a finger tracing a swipe
@@ -656,7 +674,7 @@ function drawPlay() {
     shadowText(s.kicks === 1 ? 'In goal: swipe to dive. Read his lean' : 'In goal: swipe to dive', 270, 930, 22, C.chalk);
     if (!s.keeper.dived) {
       ctx.fillStyle = 'rgba(79,216,232,0.75)';
-      for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(270 + sd * 175, 450); ctx.lineTo(270 + sd * 160, 438); ctx.lineTo(270 + sd * 160, 462); ctx.fill(); }
+      for (const sd of [-1, 1]) { const x = GX + sd * 150 * SX * 0.86, y = GY - 60; ctx.beginPath(); ctx.moveTo(x + sd * 22, y); ctx.lineTo(x, y - 16); ctx.lineTo(x, y + 16); ctx.fill(); }
     }
   }
   if (s.banner) {
@@ -689,7 +707,8 @@ const scenes: Record<string, { update(dt: number): void; draw(): void }> = {
     draw() {
       ctx.drawImage(stadium(), 0, 0, W, H); floodlights(0.3 + 0.3 * Math.sin(clock.now() * 1.5));
       drawNet(null); drawPosts();
-      ctx.fillStyle = 'rgba(8,16,36,0.55)'; ctx.fillRect(0, 520, W, 440);
+      const fade = ctx.createLinearGradient(0, 480, 0, 620); fade.addColorStop(0, 'rgba(8,16,36,0)'); fade.addColorStop(1, 'rgba(8,16,36,0.75)');
+      ctx.fillStyle = fade; ctx.fillRect(0, 480, W, 480);
       shadowText('SPOT', 270, 590, 92, C.chalk); shadowText('KICK', 270, 680, 92, C.gold);
       drawBall(400, 560, 30, clock.now() * 2);
       pill(BTN.play, 'Tap to play', true, 28);
