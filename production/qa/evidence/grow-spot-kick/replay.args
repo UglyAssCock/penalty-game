@@ -1,0 +1,2 @@
+stop	3600
+log	Enter Enter Space:0.7 wait:3 ArrowLeft wait:3 ArrowRight:0.3 Space:0.5 wait:3 ArrowRight wait:3 Space:0.9 wait:3 ArrowUp wait:3
