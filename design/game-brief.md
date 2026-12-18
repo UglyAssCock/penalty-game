@@ -55,9 +55,9 @@ Easy keeper guesses mostly at random and reacts slowly; you score ~80%. Normal r
 - [x] 5 kicks each with early finish, then sudden death
 - [x] 8 original teams with their own kits and crests
 - [x] Title, team/difficulty select, pause, results, mute
-- [ ] Works offline (service worker + no network assets)
+- [x] Works offline (service worker + no network assets)
 - [ ] Sound through Web Audio (kick, net, crowd, whistle)
-- [ ] Android app wrapper with a debug APK built by CI
+- [x] Android app wrapper with a debug APK built by CI
 
 ## Your systems
 - penalty shootout rules · in the slice
