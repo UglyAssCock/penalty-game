@@ -1,0 +1,4 @@
+2D	flat-vector Canvas 2D stadium, figures and ball, no 3D	evidence/play.png
+mobile	portrait 540x960 canvas, touch swipes, viewport locked	evidence/play.png
+swipe	pointer swipes: direction aims, speed is power, bow curls the shot; swipe to dive in goal	index.html shotFromSwipe
+original teams and art	eight invented clubs with drawn crests and kits; every figure drawn in code	evidence/figures.png

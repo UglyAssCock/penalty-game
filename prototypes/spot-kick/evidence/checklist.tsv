@@ -1,0 +1,31 @@
+L1	pass	evidence/play.png	floodlit night stadium, striped greens, chalk lines, navy sky, four gold halos, chunky drawn figures, panelled ball
+L2	pass	evidence/nearest-game.txt	no reference copied; nearest game named and how this differs
+L3	pass	evidence/play.png	2D, static camera behind the taker, portrait; ball scales by perspective (index.html ballScreen)
+F1	pass	index.html:80	shotFromSwipe: swipe angle aims, speed is power, path bow curls the ball
+F2	pass	index.html:388	keeperInput: swipe, tap or arrows dive the keeper
+F3	pass	index.html:63	dv() picks Easy/Normal/Hard read, reaction, dive speed and reach from config.js
+F4	pass	index.html:245	planAiShot: corner aim, miss chance, honest lean and lean size by difficulty
+F5	pass	index.html:69	shootoutStatus: early finish in regulation, sudden death rounds after
+F6	pass	evidence/figures.png	eight invented clubs, each with kit pattern and crest emblem
+F7	pass	evidence/play.png	pause and mute buttons in the HUD; title, select, pause and results scenes in index.html
+F8	missing	index.html	no network assets at all, but no service worker yet: a page opened from disk cannot register one; added when grown
+F9	not_assessed	index.html:206	Web Audio kick, net, roar, groan, save, post, whistle are coded; no check can hear them
+F10	missing	-	Android wrapper comes after the grow
+S1	pass	index.html:69	the shootout rules are built for real
+S2	pass	index.html:63	three keeper difficulties
+S3	pass	evidence/figures.png	eight original clubs
+S4	pass	index.html:560	plays offline from disk: no request leaves the page (thin stand-in until the service worker)
+S5	missing	-	Android app comes after the grow
+M1	pass	index.html:737	title over the floodlit goal with a Tap to play pill
+M2	pass	index.html:764	select scene: eight club cards, Easy/Normal/Hard with Normal preselected
+M3	pass	index.html:697	first kick shows the dashed swipe hint and the line
+M4	not_assessed	index.html:654	ball flight, dive, banner and floodlight flash are coded; the scripted run stopped during the next run-up, so no shot of the flight
+M5	pass	evidence/play.png	"In goal: swipe to dive" after the first kick
+M6	pass	evidence/figures.png	the leaning taker; lean shows the true side by tell chance per difficulty
+M7	not_assessed	index.html:89	judgeShot decides the save; the feel needs a person's play
+M8	pass	evidence/play.png	five kick marks per club in the HUD
+C1	not_assessed	config.js	starting values set; the ~80% rate needs a person's play
+C2	not_assessed	config.js	starting values set; the ~65% rate needs a person's play
+C3	not_assessed	config.js	starting values set; the ~45% rate needs a person's play
+C4	pass	config.js:46	corner, miss, tell and lean values scale by difficulty
+C5	pass	index.html:822	results screen with Rematch on one tap
