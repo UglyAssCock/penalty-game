@@ -4,7 +4,7 @@
 // Vitest reads the test block; Playwright has its own config.
 import { defineConfig } from 'vitest/config';
 import { viteSingleFile } from 'vite-plugin-singlefile';
-import { offline } from './tools/build/offline';
+import { offline } from './tools/web/offline';
 
 export default defineConfig(({ mode }) => ({
   // Relative paths, so the build works from any folder, itch.io included.
