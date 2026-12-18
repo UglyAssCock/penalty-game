@@ -1,0 +1,151 @@
+browser	/usr/bin/google-chrome
+time	2026-12-18 14:47:28
+render	cheap
+ua	HeadlessChrome/158.0.0.0
+scene	0	title
+state	0	title	{"t":0,"score":0,"gained":"","team":0,"opp":5,"diff":1,"home":[],"away":[],"turn":"shoot","phase":"aim","pt":0,"kicks":0,"ball":null,"keeper":{"x":0,"y":40,"tx":0,"ty":40,"speed":0,"delay":0,"late":fa
+scene	1	select
+state	1	select	{"t":0,"score":0,"gained":"","team":0,"opp":5,"diff":1,"home":[],"away":[],"turn":"shoot","phase":"aim","pt":0,"kicks":0,"ball":null,"keeper":{"x":0,"y":40,"tx":0,"ty":40,"speed":0,"delay":0,"late":fa
+scene	5	play
+state	5	play	{"t":0,"score":0,"gained":"","team":0,"opp":5,"diff":1,"home":[],"away":[],"turn":"shoot","phase":"aim","pt":0,"kicks":0,"ball":null,"keeper":{"x":0,"y":40,"tx":0,"ty":40,"speed":0,"delay":0,"late":fa
+playinput	8	Space
+frame	3481	e3850ba
+frame	3482	697ad8aa
+frame	3483	7380b53b
+frame	3484	18e616d7
+frame	3485	643c66bd
+frame	3486	7075f718
+frame	3487	79a3de1
+frame	3488	3c82626e
+frame	3489	a766abe1
+frame	3490	1d55d4f9
+frame	3491	9748d9b5
+frame	3492	adecc0a4
+frame	3493	ba196aa9
+frame	3494	5b6b629f
+frame	3495	9b5b0b4e
+frame	3496	24251681
+frame	3497	7dbdc6d6
+frame	3498	a6633b2
+frame	3499	36c30a96
+frame	3500	d5d5f855
+frame	3501	c89a44b5
+frame	3502	6bad4762
+frame	3503	6eb68d07
+frame	3504	1b4a22ab
+frame	3505	952f0843
+frame	3506	436a39f
+frame	3507	bb7b52be
+frame	3508	7b65a40a
+frame	3509	7923c245
+frame	3510	77465a3e
+frame	3511	8f9e8355
+frame	3512	6b9d34e3
+frame	3513	7d0f62f7
+frame	3514	e832a8ad
+frame	3515	66debe73
+frame	3516	e4ee6b2e
+frame	3517	25bd4f51
+frame	3518	e2800e52
+frame	3519	e064f04e
+frame	3520	fdf9b8a5
+frame	3521	6a426cb7
+frame	3522	157bed3e
+frame	3523	bb729b87
+frame	3524	db0cfba8
+frame	3525	bcc91c33
+frame	3526	d1f8382a
+frame	3527	a5b5dc0
+frame	3528	b652cca1
+frame	3529	15a774b9
+frame	3530	3f8eb7cc
+frame	3531	846d297e
+frame	3532	b70e0a68
+frame	3533	a0e829b8
+frame	3534	9edc835e
+frame	3535	55487ad5
+frame	3536	d570bf71
+frame	3537	d8263878
+frame	3538	34eba4f0
+frame	3539	90d94752
+frame	3540	d1277ddd
+frame	3541	975ff837
+frame	3542	c0a493d0
+frame	3543	b443e2ce
+frame	3544	84d91cf8
+frame	3545	b770012f
+frame	3546	99b60b30
+frame	3547	3a253f31
+frame	3548	f3ca4bab
+frame	3549	5dafe320
+frame	3550	c856a531
+frame	3551	55d6e678
+frame	3552	f412d195
+frame	3553	abc39fa1
+frame	3554	40678337
+frame	3555	e472366c
+frame	3556	3ef6e299
+frame	3557	ef76964d
+frame	3558	1e5ff3d7
+frame	3559	eb665bce
+frame	3560	627fa36f
+frame	3561	faebc440
+frame	3562	c725f26c
+frame	3563	5c6f7ba4
+frame	3564	e10e00a5
+frame	3565	41259033
+frame	3566	43d3bff
+frame	3567	cad08420
+frame	3568	df289275
+frame	3569	4e7557cc
+frame	3570	9450d2d5
+frame	3571	977be348
+frame	3572	ca942610
+frame	3573	807c2806
+frame	3574	79fc35fd
+frame	3575	cd004817
+frame	3576	763b3cdd
+frame	3577	3a026758
+frame	3578	fb8e3130
+frame	3579	e8dffe3a
+frame	3580	e9b67090
+frame	3581	233f9d79
+frame	3582	75843c8d
+frame	3583	174d2a23
+frame	3584	1e8c767e
+frame	3585	817a9b81
+frame	3586	575d8cee
+frame	3587	6f5123ec
+frame	3588	9cf80eac
+frame	3589	2dba9594
+frame	3590	ebc4e05a
+frame	3591	61cbcbaf
+frame	3592	ccb1979e
+frame	3593	1fe00d2f
+frame	3594	7cfda857
+frame	3595	1d3b3864
+frame	3596	bf2d9756
+frame	3597	a1087928
+frame	3598	a3d962f4
+frame	3599	5ed466b
+frame	3600	467d944a
+state	3600	play	{"t":59.78,"score":2,"gained":"","team":0,"opp":5,"diff":1,"home":[true,false,true],"away":[true,true,true],"turn":"shoot","phase":"aim","pt":40.15,"kicks":6,"ball":null,"keeper":{"x":3.13,"y":40,"tx"
+digits	log	800 30px "Trebuchet MS", system-ui, sans-serif	proportional	7.515
+digits	log	bold 30px "Trebuchet MS", "Segoe UI", system-ui, sans-serif	proportional	7.354
+loop	log	none	no loop() step was marked
+first	log	none	no state.beat
+pressure	none	the game set no number state.margin in play
+steptime	3600	0.004	3.600
+frametime	60	3.3	11.9	60	0	0
+done	3600	play	stop	60.0	1477
+measured	1280x720
+text	play	canvas	570,544,600,550	10.3	16.47	inside	OKAFOR
+text	play	canvas	570,555,601,575	37.5	15.70	inside	10
+text	play	canvas	491,24,521,36	22.5	16.88	inside	RCR
+text	play	canvas	771,23,784,40	32.6	16.90	inside	2
+text	play	canvas	491,60,525,72	22.5	15.54	inside	MGT
+text	play	canvas	771,59,784,77	32.6	16.13	inside	3
+text	play	canvas	604,692,679,705	23.6	11.61	inside	Your kick
+screen	3600	play	ab4ec12f	drawn
+uncaught	0
+shot	/home/user/penalty-game/production/qa/evidence/grow-spot-kick/story.png	203082

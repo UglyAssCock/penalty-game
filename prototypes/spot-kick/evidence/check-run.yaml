@@ -1,0 +1,176 @@
+# The one-shot's small check (check-run/1).
+# Written by one-shot-check.sh --record: the results are /prototype's reading of
+# evidence/self-check.tsv; never edited by hand.
+kind: check-run/1
+engine: web
+browser: "HeadlessChrome/158.0.0.0"
+time: "2026-12-18 14:39:44"
+checks:
+  - id: boots
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: shot
+    result: pass
+    evidence:
+      - "evidence/play.png"
+  - id: outlines
+    result: pass
+    evidence:
+      - "evidence/figures.png"
+  - id: brief-words
+    result: pass
+    evidence:
+      - "evidence/brief-words.tsv"
+  - id: emoji
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: nearest-game
+    result: pass
+    evidence:
+      - "evidence/nearest-game.txt"
+brief_checklist:
+  - id: L1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Look: bright floodlit night stadium in flat vector with soft shading; pitch in two greens striped, white chalk lines, a deep navy sky with four warm floodlight halos (the signature detail: light flares that pulse on a goal). Players drawn as chunky rounded figures (head, torso in team kit, shorts, socks, boots); the keeper wears gloves and a contrasting kit. Palette roles: player team kit = the chosen team's colours, threat (keeper) = contrasting kit, ground = greens, accent = warm floodlight gold (#FFC94A) for score, sweet spot and UI. Every figure drawn, no emoji, no plain circles; the ball has its panel pattern. *(guessed)*"
+  - id: L2
+    result: pass
+    evidence: "evidence/nearest-game.txt"
+    item: "References: none named; general arcade football mobile games for timing and swipe feel only. *(guessed)*"
+  - id: L3
+    result: pass
+    evidence: "evidence/play.png"
+    item: "View: 2D · Camera: static, behind the penalty taker looking at the goal, portrait phone layout (pseudo-3D scale on the ball as it travels). *(provisional)*"
+  - id: F1
+    result: pass
+    evidence: "index.html:80"
+    item: "Swipe to shoot: direction, power and curve from one gesture"
+  - id: F2
+    result: pass
+    evidence: "index.html:388"
+    item: "Swipe/tap to dive as keeper"
+  - id: F3
+    result: pass
+    evidence: "index.html:63"
+    item: "Keeper AI with Easy, Normal, Hard"
+  - id: F4
+    result: pass
+    evidence: "index.html:245"
+    item: "AI penalty taker whose accuracy and tell scale with difficulty"
+  - id: F5
+    result: pass
+    evidence: "index.html:69"
+    item: "5 kicks each with early finish, then sudden death"
+  - id: F6
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "8 original teams with their own kits and crests"
+  - id: F7
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Title, team/difficulty select, pause, results, mute"
+  - id: F8
+    result: fail
+    why: missing
+    evidence: "index.html"
+    item: "Works offline (service worker + no network assets)"
+  - id: F9
+    result: not_run
+    mark: not assessed
+    why: "Web Audio kick, net, roar, groan, save, post, whistle are coded; no check can hear them"
+    evidence: "index.html:206"
+    item: "Sound through Web Audio (kick, net, crowd, whistle)"
+  - id: F10
+    result: fail
+    why: missing
+    item: "Android app wrapper with a debug APK built by CI"
+  - id: S1
+    result: pass
+    evidence: "index.html:69"
+    item: "penalty shootout rules · in the slice"
+  - id: S2
+    result: pass
+    evidence: "index.html:63"
+    item: "goalkeeper difficulty · in the slice"
+  - id: S3
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "original teams · in the slice"
+  - id: S4
+    result: pass
+    evidence: "index.html:560"
+    item: "offline play · in the slice"
+  - id: S5
+    result: fail
+    why: missing
+    item: "Android app · in the slice"
+  - id: M1
+    result: pass
+    evidence: "index.html:737"
+    item: "Title screen with the floodlit goal; tap Play."
+  - id: M2
+    result: pass
+    evidence: "index.html:764"
+    item: "Pick your team from 8 original clubs and a keeper difficulty (Easy / Normal / Hard; Normal is pre-selected)."
+  - id: M3
+    result: pass
+    evidence: "index.html:697"
+    item: "The first kick shows a hint arrow: \"Swipe the ball toward the goal\"."
+  - id: M4
+    result: not_run
+    mark: not assessed
+    why: "ball flight, dive, banner and floodlight flash are coded; the scripted run stopped during the next run-up, so no shot of the flight"
+    evidence: "index.html:654"
+    item: "The player swipes; the ball flies, the keeper dives, goal or save with a crowd roar and floodlight flash."
+  - id: M5
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Then the roles swap: \"Your turn in goal — swipe to dive\"."
+  - id: M6
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "The opponent's taker runs up, leaning slightly to the side he'll shoot (the tell on Easy and Normal)."
+  - id: M7
+    result: not_run
+    mark: not assessed
+    why: "judgeShot decides the save; the feel needs a person's play"
+    evidence: "index.html:89"
+    item: "The player dives; a save pays off the hook."
+  - id: M8
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Scoreboard shows five dots per team."
+  - id: C1
+    result: not_run
+    mark: not assessed
+    why: "starting values set; the ~80% rate needs a person's play"
+    evidence: "config.js"
+    item: "Easy keeper guesses mostly at random and reacts slowly; you score ~80%."
+  - id: C2
+    result: not_run
+    mark: not assessed
+    why: "starting values set; the ~65% rate needs a person's play"
+    evidence: "config.js"
+    item: "Normal reads hard, straight shots and reacts at mid speed (~65%)."
+  - id: C3
+    result: not_run
+    mark: not assessed
+    why: "starting values set; the ~45% rate needs a person's play"
+    evidence: "config.js"
+    item: "Hard reads your swipe direction early, reaches corners and only weak or perfectly placed curling shots beat him (~45%)."
+  - id: C4
+    result: pass
+    evidence: "config.js:46"
+    item: "The AI taker's accuracy and tells scale too: Hard takers hit corners and hide their lean."
+  - id: C5
+    result: pass
+    evidence: "index.html:822"
+    item: "A lost shootout costs the match; a restart is one tap *(provisional)*."
+measures:
+  - id: step-time
+    value: 1.100
+    unit: ms
+    by: browser
+    detail: "mean 0.022 ms, slowest 1.100 ms, 196 steps"

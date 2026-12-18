@@ -1,0 +1,9 @@
+{
+  "appId": "com.spotkick.game",
+  "appName": "Spot Kick",
+  "webDir": "dist",
+  "backgroundColor": "#0B1330",
+  "android": {
+    "backgroundColor": "#0B1330"
+  }
+}

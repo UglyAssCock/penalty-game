@@ -1,0 +1,55 @@
+time	2026-12-18 14:39:44
+keep	lines	0	pinned	0
+briefword	2D	shown	evidence/play.png
+checklist	L1	unlisted	-	Look: bright floodlit night stadium in flat vector with soft shading; pitch in two greens striped, white chalk lines, a deep navy sky with four warm floodlight halos (the signature detail: light flares that pulse on a goal). Players drawn as chunky rounded figures (head, torso in team kit, shorts, socks, boots); the keeper wears gloves and a contrasting kit. Palette roles: player team kit = the chosen team's colours, threat (keeper) = contrasting kit, ground = greens, accent = warm floodlight gold (#FFC94A) for score, sweet spot and UI. Every figure drawn, no emoji, no plain circles; the ball has its panel pattern. *(guessed)*	
+checklist	L2	unlisted	-	References: none named; general arcade football mobile games for timing and swipe feel only. *(guessed)*	
+checklist	L3	unlisted	-	View: 2D · Camera: static, behind the penalty taker looking at the goal, portrait phone layout (pseudo-3D scale on the ball as it travels). *(provisional)*	
+checklist	F1	unlisted	-	Swipe to shoot: direction, power and curve from one gesture	
+checklist	F2	unlisted	-	Swipe/tap to dive as keeper	
+checklist	F3	unlisted	-	Keeper AI with Easy, Normal, Hard	
+checklist	F4	unlisted	-	AI penalty taker whose accuracy and tell scale with difficulty	
+checklist	F5	unlisted	-	5 kicks each with early finish, then sudden death	
+checklist	F6	unlisted	-	8 original teams with their own kits and crests	
+checklist	F7	unlisted	-	Title, team/difficulty select, pause, results, mute	
+checklist	F8	unlisted	-	Works offline (service worker + no network assets)	
+checklist	F9	unlisted	-	Sound through Web Audio (kick, net, crowd, whistle)	
+checklist	F10	unlisted	-	Android app wrapper with a debug APK built by CI	
+checklist	S1	unlisted	-	penalty shootout rules · in the slice	
+checklist	S2	unlisted	-	goalkeeper difficulty · in the slice	
+checklist	S3	unlisted	-	original teams · in the slice	
+checklist	S4	unlisted	-	offline play · in the slice	
+checklist	S5	unlisted	-	Android app · in the slice	
+checklist	M1	unlisted	-	Title screen with the floodlit goal; tap Play.	
+checklist	M2	unlisted	-	Pick your team from 8 original clubs and a keeper difficulty (Easy / Normal / Hard; Normal is pre-selected).	
+checklist	M3	unlisted	-	The first kick shows a hint arrow: "Swipe the ball toward the goal".	
+checklist	M4	unlisted	-	The player swipes; the ball flies, the keeper dives, goal or save with a crowd roar and floodlight flash.	
+checklist	M5	unlisted	-	Then the roles swap: "Your turn in goal — swipe to dive".	
+checklist	M6	unlisted	-	The opponent's taker runs up, leaning slightly to the side he'll shoot (the tell on Easy and Normal).	
+checklist	M7	unlisted	-	The player dives; a save pays off the hook.	
+checklist	M8	unlisted	-	Scoreboard shows five dots per team.	
+checklist	C1	unlisted	-	Easy keeper guesses mostly at random and reacts slowly; you score ~80%.	
+checklist	C2	unlisted	-	Normal reads hard, straight shots and reacts at mid speed (~65%).	
+checklist	C3	unlisted	-	Hard reads your swipe direction early, reaches corners and only weak or perfectly placed curling shots beat him (~45%).	
+checklist	C4	unlisted	-	The AI taker's accuracy and tells scale too: Hard takers hit corners and hide their lean.	
+checklist	C5	unlisted	-	A lost shootout costs the match; a restart is one tap *(provisional)*.	
+browser	HeadlessChrome/158.0.0.0
+scene	play	0	title
+scene	play	1	select
+scene	play	5	play
+digits	log	bold 30px "Trebuchet MS", "Segoe UI", system-ui, sans-serif	proportional	7.354
+measure	step-time	play	0.022	1.100	196
+lane	play	stop	3.3	86
+uncaught	play	0
+text	play	canvas	458,330,519,340	16.9	15.34	inside	SPOT KICK
+text	play	canvas	561,331,618,339	16.9	5.88	inside	PLAY FAIR
+text	play	canvas	661,330,722,340	16.9	15.34	inside	SPOT KICK
+text	play	canvas	764,331,821,339	16.9	5.88	inside	PLAY FAIR
+text	play	canvas	571,595,585,612	32.6	16.11	inside	7
+text	play	canvas	491,24,521,36	22.5	16.88	inside	RCR
+text	play	canvas	771,23,785,41	32.6	17.02	inside	0
+text	play	canvas	491,60,525,72	22.5	15.51	inside	MGT
+text	play	canvas	771,59,785,77	32.6	16.13	inside	0
+text	play	canvas	499,692,784,708	23.6	7.82	inside	In goal: swipe to dive. Read his lean
+screen	play	drawn
+shot	play	prototypes/spot-kick/evidence/play.png
+responds	changed	8
