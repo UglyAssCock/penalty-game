@@ -1,29 +1,27 @@
-// The game: the one-shot's script, carried over as it was. The grow step splits it
-// by what the code does and moves it to TypeScript.
-import './config.js';
+// The game: scenes, drawing, input, sound and the loop. The rules are in game/rules.ts.
+import { CONFIG, tune } from './config';
+import { params, clock, manual, install } from './hook';
+import { clamp, lerp, shootoutStatus, shotFromSwipe, judgeShot, flightTime } from './game/rules';
+import type { Loose, Swipe } from './game/types';
 
-'use strict';
 // Spot Kick: a portrait penalty shootout. Swipe to shoot, swipe to dive.
 
 // ---- Built to be checked ----------------------------------------------------------------
-const params = new URLSearchParams(location.search);
-const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value }); // live: tune.speed is CONFIG.speed.value
 const STEP = 1 / 60;            // simulation step in seconds; motion is per second, never per frame
 const W = 540, H = 960;         // logical size: a portrait phone screen
 const PIXEL = false;
 const FONT = '"Trebuchet MS", "Segoe UI", system-ui, sans-serif';
 const TITLE = 'Spot Kick';
 const CONTROLS = ['Swipe the ball to shoot: aim, power, curve', 'Swipe in goal to dive', 'Keys: arrows aim, hold Space to shoot', 'P pause · M mute'];
-const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 }; // a check may inject one
 const CHEAP = params.get('render') === 'cheap';
-let seed;
+let seed: number;
 function rng() { // mulberry32; every gameplay random call reads this, never Math.random
   seed = (seed + 0x6D2B79F5) | 0;
   let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
   t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
-const events = [];
+const events: Loose[] = [];
 
 // ---- Palette (art bible section 4) ------------------------------------------------------
 const C = {
@@ -44,43 +42,11 @@ const TEAMS = [
 ];
 const DIFFS = ['Easy', 'Normal', 'Hard'];
 const menu = { team: 0, diff: 1 };
-function dv(base) { return tune[base + DIFFS[state.diff]]; } // a difficulty value: dv('read') is tune.readNormal
-
-// ---- Rules: pure functions, no browser in them ------------------------------------------
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-const lerp = (a, b, t) => a + (b - a) * t;
-/** Who has won a shootout: 'home', 'away' or 'on'. Home kicks first; arrays of booleans. */
-function shootoutStatus(home, away, n) {
-  const hs = home.filter(Boolean).length, as = away.filter(Boolean).length;
-  if (home.length <= n && away.length <= n) { // regulation: decided when one side cannot catch up
-    if (hs > as + (n - away.length)) return 'home';
-    if (as > hs + (n - home.length)) return 'away';
-    return 'on';
-  }
-  if (home.length === away.length && hs !== as) return hs > as ? 'home' : 'away'; // sudden death round
-  return 'on';
-}
-/** A swipe {dx, dy, len, speed, bow} becomes a shot {u, v, p, curve}; null when too small. */
-function shotFromSwipe(sw) {
-  if (sw.len < tune.minSwipe || -sw.dy < tune.minSwipe * 0.5) return null;
-  const u = (sw.dx / -sw.dy) * tune.aimGain;
-  const p = clamp((sw.speed - tune.swipeSlow) / (tune.swipeFast - tune.swipeSlow), 0, 1.5);
-  let v = clamp((-sw.dy - tune.minSwipe) / tune.heightLen, 0, 1.4) * 0.95;
-  v += Math.max(0, p - 1) * tune.overpowerLift;
-  return { u, v, p, curve: sw.bow * tune.curveGain };
-}
-/** What a shot at goal point (u, v) does against a keeper body at (kx, ky) px with reach r. */
-function judgeShot(u, v, kx, ky, r) {
-  const inside = Math.abs(u) < 0.95 && v < 0.95;
-  if (inside) return Math.hypot(u * 150 - kx, v * 100 - ky) <= r ? 'save' : 'goal';
-  if (Math.abs(u) <= 1.06 && v <= 1.06) return 'post';
-  return v > 1.06 ? 'over' : 'wide';
-}
-function flightTime(p) { return lerp(tune.flightSlow, tune.flightFast, clamp(p, 0, 1)); }
+function dv(base: string) { return tune[base + DIFFS[state.diff]]; } // a difficulty value: dv('read') is tune.readNormal
 
 // ---- Screen ---------------------------------------------------------------------------
-const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
+const canvas = document.getElementById('game') as HTMLCanvasElement;
+const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
 function fit() {
   const k = Math.min(innerWidth / W, innerHeight / H);
   const s = PIXEL ? Math.max(1, Math.floor(k)) : k;
@@ -92,20 +58,20 @@ function fit() {
   bg = null;
 }
 addEventListener('resize', fit);
-function clear(c) { ctx.fillStyle = c; ctx.fillRect(0, 0, W, H); }
-function text(s, x, y, size, c, align = 'center', weight = 'bold') {
+function clear(c: string) { ctx.fillStyle = c; ctx.fillRect(0, 0, W, H); }
+function text(s: string, x: number, y: number, size: number, c: string, align: CanvasTextAlign = 'center', weight: string = 'bold') {
   ctx.fillStyle = c; ctx.font = `${weight} ${size}px ${FONT}`; ctx.textAlign = align;
   ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
 }
-function shadowText(s, x, y, size, c, align = 'center') {
+function shadowText(s: string, x: number, y: number, size: number, c: string, align: CanvasTextAlign = 'center') {
   text(s, x + 2, y + 3, size, 'rgba(0,0,0,0.55)', align); text(s, x, y, size, c, align);
 }
-function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function rr(x: number, y: number, w: number, h: number, r: number) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
 
 // ---- Input: keys, plus taps and swipes in logical pixels --------------------------------
 const down = new Set(), hit = new Set();
-const pressed = code => hit.has(code);
-let taps = [], swipes = [];
+const pressed = (code: string) => hit.has(code);
+let taps: { x: number; y: number }[] = [], swipes: Swipe[] = [];
 addEventListener('keydown', e => {
   startAudio();
   if (!e.repeat) { down.add(e.code); hit.add(e.code); }
@@ -113,12 +79,12 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => down.delete(e.code));
 addEventListener('blur', () => down.clear());
-let touch = null; // the finger now on the glass
-function logical(e) {
+let touch: Loose = null; // the finger now on the glass
+function logical(e: PointerEvent) {
   const r = canvas.getBoundingClientRect();
   return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height, t: performance.now() / 1000 };
 }
-function swipeOf(pts) {
+function swipeOf(pts: Loose[]) {
   const a = pts[0], b = pts[pts.length - 1];
   const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
   let t0 = a.t; for (const q of pts) { if (Math.hypot(q.x - a.x, q.y - a.y) > 6) { t0 = q.t; break; } }
@@ -150,13 +116,13 @@ canvas.addEventListener('pointerup', e => {
   touch = null;
 });
 canvas.addEventListener('pointercancel', () => { touch = null; });
-function tapIn(b) { return taps.some(t => t.x >= b.x && t.x <= b.x + b.w && t.y >= b.y && t.y <= b.y + b.h); }
+function tapIn(b: Loose) { return taps.some(t => t.x >= b.x && t.x <= b.x + b.w && t.y >= b.y && t.y <= b.y + b.h); }
 
 // ---- Audio: started on first input, mute on M --------------------------------------------
-let audio = null, muted = false;
+let audio: Loose = null, muted = false;
 function startAudio() {
   if (!audio) {
-    const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)();
+    const ac = window.GAME_AUDIO || new AudioContext();
     const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume;
     out.connect(ac.destination);
     const noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = noise.getChannelData(0);
@@ -169,9 +135,9 @@ function startAudio() {
   }
   if (audio.ac.state === 'suspended') audio.ac.resume();
 }
-function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
+function setMuted(m: boolean) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
 addEventListener('tune', () => setMuted(muted));
-function tone(freq, dur, type = 'square', vol = 0.3, slide = 0) {
+function tone(freq: number, dur: number, type: OscillatorType = 'square', vol: number = 0.3, slide: number = 0) {
   if (!audio || muted) return;
   const t = audio.ac.currentTime, o = audio.ac.createOscillator(), g = audio.ac.createGain();
   o.type = type; o.frequency.setValueAtTime(freq, t);
@@ -179,7 +145,7 @@ function tone(freq, dur, type = 'square', vol = 0.3, slide = 0) {
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   o.connect(g).connect(audio.out); o.start(t); o.stop(t + dur);
 }
-function hiss(dur, freq, vol, type = 'lowpass', attack = 0.01) {
+function hiss(dur: number, freq: number, vol: number, type: BiquadFilterType = 'lowpass', attack: number = 0.01) {
   if (!audio || muted) return;
   const ac = audio.ac, t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
   s.buffer = audio.noise; f.type = type; f.frequency.value = freq;
@@ -199,7 +165,7 @@ const sfx = {
 };
 
 // ---- Scenes ----------------------------------------------------------------------------------
-let scene, state;
+let scene: string, state: Loose;
 function reset() {
   seed = Number(params.get('seed')) || CONFIG.seed;
   const team = menu.team;
@@ -237,35 +203,35 @@ function planAiShot() {
   const lean = side === 0 ? 0 : (honest ? side : -side) * dv('lean');
   s.plan = { side, u, v, lean, T: dv('shot') };
 }
-function kickBall(u, v, T, curve, p) {
+function kickBall(u: number, v: number, T: number, curve: number, p: number) {
   const s = state;
   s.ball = { u, v, T, t: 0, curve, p, res: null, after: 0, vx: 0, vy: 0, x: 270, y: 800, r: 24, spin: 0 };
   s.phase = s.turn === 'shoot' ? 'flight' : 'sflight'; s.pt = 0;
   s.taker.kick = 0.001; sfx.kick();
   events.push({ t: s.t, type: 'kick', turn: s.turn, u: +u.toFixed(2), v: +v.toFixed(2) });
 }
-function playerShoots(shot) {
+function playerShoots(shot: Loose) {
   const s = state, n = tune.spread + Math.max(0, shot.p - 0.8) * tune.powerSpread;
   const u = shot.u + (rng() * 2 - 1) * n, v = Math.max(0, shot.v + (rng() * 2 - 1) * n * 0.5);
-  kickBall(u, v, flightTime(shot.p), shot.curve, shot.p);
+  kickBall(u, v, flightTime(shot.p, tune), shot.curve, shot.p);
   // the keeper decides as the ball is struck
   const k = s.keeper, read = rng() < dv('read');
   if (read) { k.tx = (u + shot.curve * 0.8) * 150 + (rng() - 0.5) * 30; k.ty = clamp(v * 100, 25, 78); }
   else { const g = rng() < 0.2 ? 0 : (rng() < 0.5 ? -1 : 1); k.tx = g * (70 + rng() * 40); k.ty = 30 + rng() * 40; }
   k.delay = dv('react'); k.speed = dv('dive'); k.late = !read; k.dived = true;
 }
-function playerDives(tx, ty) {
+function playerDives(tx: number, ty: number) {
   const s = state, k = s.keeper;
   if (k.dived) return;
   k.tx = clamp(tx, -115, 115); k.ty = clamp(ty, 25, 80); k.speed = tune.playerDive; k.delay = 0; k.dived = true;
   k.diveAt = s.phase === 'runup' ? s.pt - tune.runup : s.pt; // seconds relative to the kick
 }
-function finishKick(res) {
+function finishKick(res: string) {
   const s = state, scored = res === 'goal';
   (s.turn === 'shoot' ? s.home : s.away).push(scored);
   s.score = s.home.filter(Boolean).length; s.kicks++;
   const mine = s.turn === 'shoot';
-  const words = { goal: mine ? 'GOAL!' : 'THEY SCORE', save: mine ? 'SAVED' : 'SAVED!', wide: 'WIDE', over: 'OVER THE BAR', post: 'OFF THE POST' };
+  const words: Record<string, string> = { goal: mine ? 'GOAL!' : 'THEY SCORE', save: mine ? 'SAVED' : 'SAVED!', wide: 'WIDE', over: 'OVER THE BAR', post: 'OFF THE POST' };
   const good = mine ? scored : !scored;
   s.banner = { text: words[res], color: res === 'goal' ? C.gold : res === 'save' ? C.cyan : C.steel, good, res };
   if (res === 'goal') { s.flash = 1; s.shake = mine ? 0.3 : 0.15; sfx.net(); mine ? sfx.roar() : sfx.groan(); }
@@ -283,7 +249,7 @@ function finishKick(res) {
 }
 function suddenDeath() { return Math.min(state.home.length, state.away.length) >= tune.kicksEach; }
 
-function updateKeeper(dt) {
+function updateKeeper(dt: number) {
   const s = state, k = s.keeper, b = s.ball;
   k.sway += dt;
   if (!k.dived) { k.x = Math.sin(k.sway * 2.2) * 8; return; }
@@ -293,7 +259,7 @@ function updateKeeper(dt) {
   if (d > 0.5) { const f = Math.min(1, m / d); k.x += dx * f; k.y += dy * f; }
   k.rot = clamp(k.x / 110, -1, 1) * 1.25 * clamp((k.y - 20) / 30, 0.4, 1);
 }
-function updateBall(dt) {
+function updateBall(dt: number) {
   const s = state, b = s.ball;
   b.t += dt; b.spin += dt * (6 + b.p * 14);
   if (!b.res && b.t >= b.T) {
@@ -309,9 +275,9 @@ function updateBall(dt) {
     finishKick(b.res);
   }
 }
-function persp(f) { return 1 / (1 + 1.6 * f); }
-function goalPoint(u, v) { return { x: 270 + u * 150, y: 500 - v * 100 }; }
-function ballScreen(b) { // where a flying ball is drawn: perspective, an arc and the curve
+function persp(f: number) { return 1 / (1 + 1.6 * f); }
+function goalPoint(u: number, v: number) { return { x: 270 + u * 150, y: 500 - v * 100 }; }
+function ballScreen(b: Loose) { // where a flying ball is drawn: perspective, an arc and the curve
   if (b.res) return { x: b.x, y: b.y, r: b.r };
   const f = b.t / b.T, sc = persp(f), q = (1 - sc) / (1 - persp(1));
   const end = goalPoint(b.u, b.v);
@@ -319,7 +285,7 @@ function ballScreen(b) { // where a flying ball is drawn: perspective, an arc an
   return { x: lerp(270, end.x, q) + b.curve * 150 * Math.sin(Math.PI * q), y: lerp(800, end.y, q) - arc, r: 24 * sc };
 }
 
-function playUpdate(dt) {
+function playUpdate(dt: number) {
   const s = state;
   if (s.hitstop > 0) { s.hitstop -= dt; return; }
   s.t += dt; s.pt += dt; s.flash = Math.max(0, s.flash - dt * 0.9); s.shake = Math.max(0, s.shake - dt);
@@ -327,7 +293,7 @@ function playUpdate(dt) {
   if (tk.kick > 0) tk.kick = Math.min(1, tk.kick + dt * 4);
   if (s.phase === 'aim') {
     const a = s.aim;
-    for (const sw of swipes) { const shot = shotFromSwipe(sw); if (shot) { playerShoots(shot); break; } }
+    for (const sw of swipes) { const shot = shotFromSwipe(sw, tune); if (shot) { playerShoots(shot); break; } }
     if (s.phase === 'aim') {
       if (down.has('ArrowLeft')) { a.u -= dt * 1.3; a.keys = true; }
       if (down.has('ArrowRight')) { a.u += dt * 1.3; a.keys = true; }
@@ -385,11 +351,11 @@ function keeperInput() {
 }
 
 // ---- Drawing: the stadium ---------------------------------------------------------------
-let bg = null;
+let bg: HTMLCanvasElement | null = null;
 function stadium() { // the still part of the stage, drawn once
   if (bg) return bg;
   const c = document.createElement('canvas'), r = Math.max(1, Math.min(2, canvas.width / W));
-  c.width = W * r; c.height = H * r; const g = c.getContext('2d'); g.scale(r, r);
+  c.width = W * r; c.height = H * r; const g = c.getContext('2d') as CanvasRenderingContext2D; g.scale(r, r);
   const sky = g.createLinearGradient(0, 0, 0, 260); sky.addColorStop(0, '#081024'); sky.addColorStop(1, C.navy);
   g.fillStyle = sky; g.fillRect(0, 0, W, 260);
   // stands: three tiers, a roofline, the crowd as small rounded heads
@@ -429,7 +395,7 @@ function stadium() { // the still part of the stage, drawn once
   v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.45)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
   bg = c; return c;
 }
-function floodlights(pulse) {
+function floodlights(pulse: number) {
   const towers = [[34, 148], [118, 132], [422, 132], [506, 148]];
   for (const [x, y] of towers) {
     ctx.fillStyle = '#2A3656'; ctx.fillRect(x - 3, y + 14, 6, 60);
@@ -441,7 +407,7 @@ function floodlights(pulse) {
     for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { rr(x - 15 + i * 8, y - 7 + j * 9, 6, 7, 2); ctx.fill(); }
   }
 }
-function drawNet(b) {
+function drawNet(b: Loose) {
   // back panel (further away, so higher and narrower), sides, roof; bulges where a goal hits
   const bulgeX = b && b.res === 'goal' ? goalPoint(b.u, b.v).x : -999;
   const amt = b && b.res === 'goal' ? Math.max(0, 1 - b.after * 1.2) * 9 : 0;
@@ -467,7 +433,7 @@ function drawPosts() {
 }
 
 // ---- Drawing: figures ----------------------------------------------------------------------
-function kitFill(team, x, y, w, h) { // two flat blocks in the club's pattern
+function kitFill(team: Loose, x: number, y: number, w: number, h: number) { // two flat blocks in the club's pattern
   ctx.save(); ctx.clip();
   ctx.fillStyle = team.kit; ctx.fillRect(x, y, w, h); ctx.fillStyle = team.alt;
   if (team.pattern === 'stripes') for (let i = 1; i < 6; i += 2) ctx.fillRect(x + i * w / 6, y, w / 6, h);
@@ -480,13 +446,13 @@ function kitFill(team, x, y, w, h) { // two flat blocks in the club's pattern
   ctx.restore();
 }
 /** The taker, seen from behind: feet at (x, y), s = scale (1 is 170 px tall). */
-function drawTaker(x, y, s, team, o = {}) {
+function drawTaker(x: number, y: number, s: number, team: Loose, o: Loose = {}) {
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
   // shadow, stretched toward the goal
   ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(6, -2, 36, 9, -0.2, 0, 7); ctx.fill();
   const run = o.run || 0, swing = Math.sin(run * 11) * (o.running ? 1 : 0);
   const kick = o.kick ? Math.sin(Math.min(1, o.kick) * Math.PI) : 0;
-  const leg = (side, ang) => {
+  const leg = (side: number, ang: number) => {
     ctx.save(); ctx.translate(side * 13, -72); ctx.rotate(ang);
     rr(-9, 0, 18, 26, 8); ctx.fillStyle = C.skin[0]; ctx.fill();
     rr(-10, 24, 20, 38, 8); ctx.fillStyle = team.alt === '#1B1B1B' ? team.kit : team.alt; ctx.fill(); // socks
@@ -514,7 +480,7 @@ function drawTaker(x, y, s, team, o = {}) {
   ctx.restore();
 }
 /** The keeper, seen from the front: body centre at (x, y), rotated by rot when diving. */
-function drawKeeper(x, y, team, rot, dived, s = 1) {
+function drawKeeper(x: number, y: number, team: Loose, rot: number, dived: boolean, s: number = 1) {
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
   ctx.save(); ctx.scale(1, 0.25); ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(0, (500 - y) * 4 / s + 160, 26, 26, 0, 0, 7); ctx.restore();
   ctx.rotate(rot);
@@ -541,12 +507,12 @@ function drawKeeper(x, y, team, rot, dived, s = 1) {
   ctx.fillStyle = '#fff'; ctx.fillRect(-5, -32, 3, 3); ctx.fillRect(2, -32, 3, 3);
   ctx.restore();
 }
-function drawBall(x, y, r, spin) {
+function drawBall(x: number, y: number, r: number, spin: Loose) {
   ctx.save(); ctx.translate(x, y);
   ctx.fillStyle = C.chalk; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
   ctx.save(); ctx.clip();
   ctx.fillStyle = '#1F2533';
-  const pent = (cx, cy, rad, a) => { ctx.beginPath(); for (let i = 0; i < 5; i++) { const t = a + i * 1.2566; ctx.lineTo(cx + Math.cos(t) * rad, cy + Math.sin(t) * rad); } ctx.fill(); };
+  const pent = (cx: number, cy: number, rad: number, a: number) => { ctx.beginPath(); for (let i = 0; i < 5; i++) { const t = a + i * 1.2566; ctx.lineTo(cx + Math.cos(t) * rad, cy + Math.sin(t) * rad); } ctx.fill(); };
   const ox = Math.sin(spin) * r * 0.25;
   pent(ox, 0, r * 0.36, spin);
   for (let i = 0; i < 5; i++) { const a = spin + i * 1.2566 + 0.63; pent(ox + Math.cos(a) * r * 0.95, Math.sin(a) * r * 0.95, r * 0.3, a); }
@@ -556,9 +522,9 @@ function drawBall(x, y, r, spin) {
   ctx.restore();
 }
 /** A club crest: a shield, the kit's split and a geometric emblem. */
-function drawCrest(x, y, s, team) {
+function drawCrest(x: number, y: number, s: number, team: Loose) {
   ctx.save(); ctx.translate(x, y); ctx.scale(s / 40, s / 40);
-  const shield = () => { ctx.beginPath(); ctx.moveTo(-18, -20); ctx.lineTo(18, -20); ctx.lineTo(18, 2); ctx.quadraticCurveTo(18, 16, 0, 22); ctx.quadraticCurveTo(-18, 16, -18, 2); ctx.closePath(); };
+  const shield = (): void => { ctx.beginPath(); ctx.moveTo(-18, -20); ctx.lineTo(18, -20); ctx.lineTo(18, 2); ctx.quadraticCurveTo(18, 16, 0, 22); ctx.quadraticCurveTo(-18, 16, -18, 2); ctx.closePath(); };
   shield(); ctx.fillStyle = team.kit; ctx.fill();
   ctx.save(); shield(); ctx.clip(); ctx.fillStyle = team.alt; ctx.fillRect(-18, -20, 36, 7); ctx.restore();
   shield(); ctx.strokeStyle = C.chalk; ctx.lineWidth = 2.5; ctx.stroke();
@@ -574,7 +540,7 @@ function drawCrest(x, y, s, team) {
   else if (e === 'rose') { for (let i = 0; i < 5; i++) { const a = i * 1.2566; ctx.beginPath(); ctx.ellipse(Math.cos(a) * 5, 2 + Math.sin(a) * 5, 5, 4, a, 0, 7); ctx.fill(); } ctx.fillStyle = team.kit; ctx.beginPath(); ctx.ellipse(0, 2, 3, 3, 0, 0, 7); ctx.fill(); }
   ctx.restore();
 }
-function drawIcon(kind, x, y, r) { // kick marks: disc = goal, ring with a slash = miss, empty ring = to come
+function drawIcon(kind: string, x: number, y: number, r: number) { // kick marks: disc = goal, ring with a slash = miss, empty ring = to come
   ctx.lineWidth = 3;
   if (kind === 'goal') { ctx.fillStyle = C.gold; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
   else if (kind === 'miss') {
@@ -582,7 +548,7 @@ function drawIcon(kind, x, y, r) { // kick marks: disc = goal, ring with a slash
     ctx.beginPath(); ctx.moveTo(x - r * 0.6, y + r * 0.6); ctx.lineTo(x + r * 0.6, y - r * 0.6); ctx.stroke();
   } else { ctx.strokeStyle = 'rgba(244,241,232,0.35)'; ctx.beginPath(); ctx.arc(x, y, r - 1.5, 0, 7); ctx.stroke(); }
 }
-function pill(b, label, primary, size = 24) {
+function pill(b: Loose, label: string, primary: boolean, size: number = 24) {
   rr(b.x, b.y, b.w, b.h, b.h / 2); ctx.fillStyle = primary ? C.gold : 'rgba(31,44,74,0.92)'; ctx.fill();
   ctx.strokeStyle = primary ? '#FFE29A' : 'rgba(244,241,232,0.5)'; ctx.lineWidth = 2; ctx.stroke();
   text(label, b.x + b.w / 2, b.y + b.h / 2 + 1, size, primary ? C.navy : C.chalk);
@@ -594,7 +560,7 @@ const BTN = {
   resume: { x: 120, y: 470, w: 300, h: 60 }, quit: { x: 120, y: 546, w: 300, h: 60 },
   rematch: { x: 110, y: 700, w: 320, h: 62 }, newmatch: { x: 110, y: 778, w: 320, h: 62 },
 };
-function iconButton(b, kind) {
+function iconButton(b: Loose, kind: string) {
   rr(b.x, b.y, b.w, b.h, 14); ctx.fillStyle = 'rgba(14,26,51,0.8)'; ctx.fill();
   ctx.strokeStyle = 'rgba(244,241,232,0.45)'; ctx.lineWidth = 2; ctx.stroke();
   const cx = b.x + b.w / 2, cy = b.y + b.h / 2; ctx.fillStyle = C.chalk; ctx.strokeStyle = C.chalk;
@@ -657,7 +623,7 @@ function drawPlay() {
       const f = b.t / b.T, q = (1 - persp(f)) / (1 - persp(1)), end = goalPoint(b.u, 0);
       ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(lerp(270, end.x, q), lerp(812, 500, q), p.r, p.r * 0.35, 0, 0, 7); ctx.fill();
       s.trail.push(p); if (s.trail.length > 7) s.trail.shift();
-      s.trail.forEach((q2, i) => { ctx.fillStyle = `rgba(244,241,232,${0.06 * i})`; ctx.beginPath(); ctx.arc(q2.x, q2.y, q2.r * 0.9, 0, 7); ctx.fill(); });
+      s.trail.forEach((q2: Loose, i: number) => { ctx.fillStyle = `rgba(244,241,232,${0.06 * i})`; ctx.beginPath(); ctx.arc(q2.x, q2.y, q2.r * 0.9, 0, 7); ctx.fill(); });
     }
     drawBall(p.x, p.y, p.r, b.spin);
     if (b.res === 'save' && b.after < 0.25) { // glove impact star
@@ -703,9 +669,9 @@ function drawPlay() {
   }
 }
 
-const scenes = {
+const scenes: Record<string, { update(dt: number): void; draw(): void }> = {
   figures: {
-    update(dt) { state.t += dt; },
+    update(dt: number) { state.t += dt; },
     draw() {
       ctx.drawImage(stadium(), 0, 0, W, H); ctx.fillStyle = 'rgba(8,16,36,0.75)'; ctx.fillRect(0, 0, W, H);
       text('Figures', 270, 40, 28, C.gold);
@@ -762,7 +728,7 @@ const scenes = {
     },
   },
   play: {
-    update(dt) {
+    update(dt: number) {
       if (pressed('KeyP') || pressed('Escape') || tapIn(BTN.pause)) { scene = 'pause'; return; }
       if (tapIn(BTN.mute)) setMuted(!muted);
       playUpdate(dt);
@@ -781,7 +747,7 @@ const scenes = {
     },
   },
   results: {
-    update(dt) {
+    update(dt: number) {
       state.pt += dt;
       if (pressed('Enter') || tapIn(BTN.rematch)) { sfx.whistle(); reset(); scene = 'play'; }
       else if (pressed('Escape') || tapIn(BTN.newmatch)) scene = 'select';
@@ -807,15 +773,15 @@ const scenes = {
     },
   },
 };
-function teamCard(i) { return { x: 20 + (i % 2) * 254, y: 104 + Math.floor(i / 2) * 136, w: 246, h: 124 }; }
-function diffButton(i) { return { x: 24 + i * 168, y: 740, w: 156, h: 56 }; }
+function teamCard(i: number) { return { x: 20 + (i % 2) * 254, y: 104 + Math.floor(i / 2) * 136, w: 246, h: 124 }; }
+function diffButton(i: number) { return { x: 24 + i * 168, y: 740, w: 156, h: 56 }; }
 
 // ---- Loop: fixed step, frame time clamped ---------------------------------------------
 function step() {
   if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
   scenes[scene].update(STEP); hit.clear(); taps = []; swipes = [];
 }
-let last, acc = 0, ALPHA = 1;
+let last: number, acc = 0, ALPHA = 1;
 function tick() {
   const now = clock.now();
   acc += Math.min(now - last, 0.25); last = now;
@@ -828,23 +794,24 @@ function frame() { tick(); requestAnimationFrame(frame); }
 function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
 
 // ---- What a check can read and drive (?manual=1 stops the loop; players never see it) ----
-window.game = {
+const hook = {
   get scene() { return scene; },
   get state() { return state; },
-  press(code) { hit.add(code); },
-  hold(code, on) { on ? down.add(code) : down.delete(code); },
+  press(code: string) { hit.add(code); },
+  hold(code: string, on: Loose) { on ? down.add(code) : down.delete(code); },
   get events() { return events; },
-  step(n = 1, draw = true, alpha = 1) {
+  step(n: number = 1, draw: boolean = true, alpha: number = 1) {
     for (let i = 0; i < n; i++) step();
     if (draw) { ALPHA = alpha; drawFrame(); }
   },
-  swipe(dx, dy, ms = 200, bow = 0) { swipes.push({ x0: 270, y0: 800, dx, dy, len: Math.hypot(dx, dy), speed: Math.hypot(dx, dy) / (ms / 1000), bow }); },
-  tap(x, y) { taps.push({ x, y }); },
+  swipe(dx: Loose, dy: Loose, ms: number = 200, bow: number = 0) { swipes.push({ x0: 270, y0: 800, dx, dy, len: Math.hypot(dx, dy), speed: Math.hypot(dx, dy) / (ms / 1000), bow }); },
+  tap(x: number, y: number) { taps.push({ x, y }); },
 };
+install(hook);
 
 fit();
 reset();
 scene = params.get('scene') || 'title';
 last = clock.now();
-if (params.get('manual') === '1') drawFrame();
+if (manual) drawFrame();
 else { requestAnimationFrame(frame); setInterval(timer, 50); }
